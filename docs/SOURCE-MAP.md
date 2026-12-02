@@ -79,3 +79,46 @@ generated translated game content.
 | app-icon provenance and package scripts | Original-art provenance and package acceptance discipline |
 
 Do not import Dolphin/ModernGekko, disc extraction, Sunshine controls, FLUDD pressure, performance patches, or dynamic module assumptions.
+
+## Architecture
+
+```text
+User-owned verified standard DK64 ROM
+                 |
+                 +--> private runtime import
+                 |
+                 +--> deterministic decompressor
+                                |
+                                v
+                    ignored decompressed build ROM
+                                |
+                    +-----------+-----------+
+                    |                       |
+                 N64Recomp              RSPRecomp
+                    |                       |
+          ignored game + patch C/C++   ignored n_aspMain C++
+                    +-----------+-----------+
+                                |
+                                v
+             static arm64 BananaPad core + native Apple shell
+                                |
+                    +-----------+-----------+
+                    |           |           |
+                  macOS       iPadOS       iOS
+```
+
+The accepted mobile profile cannot use JIT, LiveRecomp, TCC, downloaded/user executable code, writable-executable pages, the upstream writable-text linker route, or forbidden code-signing entitlements. Required game patches are linked ahead of time or represented through writable data dispatch—not writable code.
+
+## Reference roles
+
+The references are pinned, ignored, push-disabled, and never edited in place:
+
+- **DK64Recompiled** is the replaceable game source of truth. `1.0.1` is the archived initial anchor, not a permanent fork point.
+- **PaperPad** is the documentation-quality and N64-on-Apple reference. Its applicable touch overlay and three-dot menu are the explicit UI source to preserve in behavior and structure, with BananaPad naming, DK64 controls/settings, and required platform integration adapted.
+- **SunPad** supplies additional lifecycle, loading, diagnostics, controller, app-identity, and acceptance mechanisms called for by the PRD.
+
+See the [dependency lock](../dependencies.lock.json).
+
+## App icon
+
+BananaPad also ships original project-owned icon artwork: a generic banana curve integrated with a neutral controller motif, without game art, characters, screenshots, or third-party marks. Its editable-generation master, selected asset hash, prompt, processing history, and exclusions are recorded in the app-icon provenance file and guarded by `scripts/test-app-icon-contract.sh`.

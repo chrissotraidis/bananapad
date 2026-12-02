@@ -47,3 +47,19 @@ Last updated: 2026-09-03
 ## Next step
 
 Do not replay DK64 progression without a named BananaPad regression. Preview 3 is public and hosted-verified; keep Issue #2 open for the reporter's physical-iPhone timing retest. Product-quality work continues through the remaining hands-on G12 worksheet: controller reconnect, audible audio routes/interruptions, sustained thermal/memory behavior, and icon appearances. Simulator gameplay is not a substitute.
+
+## Project status summary from the preview README
+
+This summary sat in the README until December 2026. The current release and its checks are in the [README](../README.md#current-status) and the [release notes](https://github.com/chrissotraidis/bananapad/releases).
+
+BananaPad has playable macOS, Simulator, and physical-iPad development builds. Its hardened native core is accepted for boot, Metal video, audio, input, static overlays/patches, save/reload, and clean exit; the mobile-safe AOT execution model is fully inventoried and passes exact-candidate Mach-O/package audits. The current mobile build independently created and visibly reloaded Game 1 on both Simulator form factors, and the signed device build visibly renders DK64 on the attached iPad. DK64Recompiled is the accepted game implementation; BananaPad does not duplicate its full-game qualification. Remaining preview work is the Apple product boundary: controller reconnect, lifecycle/memory/audio interruption behavior, broader hands-on device acceptance, and qualification of later DK64Recompiled versions.
+
+| Target | Current status |
+|---|---|
+| Apple Silicon macOS | BananaPad direct-Metal core builds, runs DK64, accepts input, exits cleanly, and reloads a verified save |
+| iPad Simulator | Exact build runs DK64 through Metal, exposes the PaperPad-derived touch UI with BananaPad-branded three-dot Settings, accepts stick/A/B/Z/R/C input, writes a save, and visibly reloads it after termination |
+| iPhone Simulator | The same build fits both compact landscape safe areas, supports layout editing and lifecycle resume, accepts stick/A/B gameplay input, writes a save, and visibly reloads it |
+| Physical iPad/iPhone | Signed universal app builds, audits, installs in place, launches, and visibly renders DK64 with the touch overlay on the attached iPad; broader hands-on acceptance remains open |
+| Public distribution | Public developer-preview source plus ROM-free unsigned Preview 3 IPA |
+
+The engineering bar is intentionally strict: compilation is not launch, launch is not gameplay, gameplay is not persisted progression, and Simulator evidence is not device acceptance. Follow [current status](STATUS.md), the append-only [journal](JOURNAL.md), and the [goal loop](GOAL-LOOP.md).

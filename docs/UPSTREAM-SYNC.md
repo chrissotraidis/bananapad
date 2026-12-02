@@ -115,3 +115,39 @@ The supported operator surface is `scripts/manage-upstream.sh`: `check`, `evalua
 Promotion rechecks the candidate commit, recursive submodule manifest, recursive tracked/untracked worktree digest, patch-series digest, deterministic BananaPad product-source digest, clean iOS package, and exact PaperPad/touch/menu/ROM contracts. A newer pin also requires the applicable runtime evidence and exact-identity qualification described in [upstream candidate qualification](UPSTREAM-CANDIDATE-QUALIFICATION.md); when a Simulator smoke is required, its receipt binds generated game, patch, decompressed-ROM, checkout, product, and executable identities. Any intervening vendor patch, Apple core, touch/menu, app-resource, build-script, generated-input, or app edit invalidates the promotion attempt and requires the affected rebuild and evidence refresh.
 
 There is no unattended tracking or auto-merge of upstream `main`.
+
+## Update lane overview
+
+BananaPad keeps upstream code outside the owned integration layer:
+
+```mermaid
+flowchart LR
+    A["Promoted DK64 pin"] --> B["External BananaPad patch series"]
+    C["Verified local ROM"] --> D["Ignored deterministic generation"]
+    B --> D
+    D --> E["Known-good BananaPad artifact"]
+    F["New upstream tag/fix"] --> G["Isolated candidate worktree"]
+    G --> H["Reapply + regenerate + impact-test"]
+    H -->|green| A
+    H -->|defer/reject| E
+```
+
+“Easy to update” means scripted, isolated, reviewable, tested, and reversible. It does not mean auto-merging upstream `main`. Discovery, candidate staging, patch replay, regeneration, impact testing, promotion metadata, and rollback preserve the last known-good state and the immutable `1.0.1` comparison.
+
+The normal upstream-update entry point is deliberately short:
+
+```sh
+scripts/manage-upstream.sh check
+scripts/manage-upstream.sh evaluate-latest
+scripts/manage-upstream.sh status
+# After review and any newer-pin qualification requested by the command:
+scripts/manage-upstream.sh promote
+```
+
+`evaluate-latest` is a no-op when the promoted stable tag is current. When a new stable tag exists it stages it in isolation, regenerates candidate-local inputs, builds the Apple candidate, and runs the mechanical gate without changing the working product. `status` explains whether it is green or needs the documented affected-route qualification. `rollback-candidate` recoverably rejects the staged checkout. Exact tags or selected fixes use `scripts/manage-upstream.sh evaluate TAG-OR-COMMIT [LABEL]`.
+
+The lane has now been exercised against the real stable `1.0.2` release. It exposed and fixed two narrow integration assumptions, then replayed the complete patch series, regenerated candidate-local game inputs, and clean-built/audited the macOS and iPhone/iPad Simulator targets. The candidate remains isolated and unpromoted because `1.0.2` changes gameplay, audio, camera, pause/HUD rendering, and save-start behavior; those affected routes still require the documented newer-pin qualification. The lower-level scripts remain available for diagnosis.
+
+Preparation regenerates the decompressed ROM, game functions, RSP code, and static patches from the isolated candidate itself. The candidate build uses those exact inputs and its own host tools. A same-pin maintenance rehearsal is deliberately non-game: clean mobile build/package audits plus exact PaperPad UI, touch/menu, ROM-management, renderer, patch-replay, and generated-input contracts are sufficient because the current runtime is already accepted. A genuinely newer pin still cannot be promoted merely because it compiles: [candidate qualification](UPSTREAM-CANDIDATE-QUALIFICATION.md) requires the affected gameplay, save/reload, settings, audit, deterministic-generation, and patch-replay evidence and binds any required Simulator receipt to the exact candidate.
+
+`scripts/rollback-upstream-update.sh --candidate` archives a rejected candidate's checkout, metadata, generated inputs, and macOS/iOS build trees together. A promoted update can be restored from the recoverable snapshot printed by the promotion command. See [upstream synchronization](UPSTREAM-SYNC.md) for the required impact review and exact commands; BananaPad never follows upstream `main` unattended.
