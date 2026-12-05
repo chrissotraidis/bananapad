@@ -1,5 +1,9 @@
 # BananaPad status
 
+## To do: week of 7 December 2026
+
+1. **Releases paused note (Chris decides).** Merge or close [#29](https://github.com/chrissotraidis/bananapad/pull/29), which drops the "releases are paused" note.
+
 Last updated: 2026-09-03
 
 ## Current state
